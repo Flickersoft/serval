@@ -18,9 +18,9 @@ The limits are per service and nothing adds them up for you:
 |---|---|---|---|
 | **server** | **12g** | 12.0 GiB charged, ~9.2 GiB working set | Fills its limit by design; see [below](#what-the-warning-measures) |
 | mongo | 2g | 632 MiB | Also capped at `--wiredTigerCacheSizeGB 1` |
-| go2rtc | 512m | 83 MiB | Only while a viewer is connected |
+| go2rtc | 1g | 83 MiB idle | Only while a viewer is connected; an audio transcode for live view runs inside this limit too |
 
-That is 14.5 GiB of limits on a 15.4 GiB box. It does not overcommit in practice, because the
+That is 15 GiB of limits on a 15.4 GiB box. It does not overcommit in practice, because the
 server's limit is mostly reclaimable page cache that the kernel hands back under pressure rather
 than memory anyone is holding — but the arithmetic is worth knowing before raising anything. The
 example host at [docker-compose.intel-coral.yml](../deploy/examples/docker-compose.intel-coral.yml)

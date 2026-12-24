@@ -117,9 +117,6 @@ upgrade but is a Cantonese fine-tune, and why Silero is vendored in git — are 
   size cap or rotation — on an SD card that eventually fills the device. **TODO: add a size cap.**
   Note this is telemetry *data*, not a log, so it is deliberately not covered by the journald
   setup; rotating it would drop records the Server has never seen.
-- **`SQLitePCLRaw.lib.e_sqlite3` is pinned directly (`2.1.14`).** Referenced alongside
-  `Microsoft.Data.Sqlite` to stay ahead of `GHSA-2m69-gcr7-jv3q` while remaining on the `2.1.x`
-  native ABI expected by `Microsoft.Data.Sqlite`'s `2.1.x` managed bundle.
 
 ## Roadmap
 

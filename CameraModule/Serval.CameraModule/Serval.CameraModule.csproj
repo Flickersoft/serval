@@ -38,17 +38,14 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.14" />
     <!--
-      Direct reference only to keep the native SQLite build ahead of GHSA-2m69-gcr7-jv3q. Nothing
-      here calls into it. Microsoft.Data.Sqlite now resolves the bundle at 2.1.12, which clears the
-      advisory on its own, so this line is a one-patch lead rather than the fix it started as and
-      can go whenever that lead stops being worth a line. It must stay on the 2.1.x line the managed
-      half resolves from either way — a 3.x native against a 2.1.x core is a pairing nobody ships.
+      Brings its own native SQLite through SQLitePCLRaw.bundle_e_sqlite3. Do not reference
+      SQLitePCLRaw.lib.e_sqlite3 beside it: that is a second copy of the same native library, on a
+      version line of its own.
     -->
-    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.14" />
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.14" />
-    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.14" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="11.0.1" />
     <PackageReference Include="PortAudioSharp" Version="0.3.0" />
   </ItemGroup>
 
