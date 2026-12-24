@@ -215,7 +215,8 @@ public sealed class FfmpegAudioSession
         {
             while (await process.StandardError.ReadLineAsync(cancellationToken) is { } line)
             {
-                _logger.LogWarning("[ffmpeg-audio {CameraId}] {Line}", _camera.Id, line);
+                _logger.LogWarning(
+                    "[ffmpeg-audio {CameraId}] {Line}", _camera.Id, LogRedaction.HideCredentials(line));
             }
         }
         catch (OperationCanceledException) { }

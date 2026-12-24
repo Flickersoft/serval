@@ -1,3 +1,4 @@
+using System.Net;
 using Microsoft.Extensions.Logging.Abstractions;
 using Serval.Server.Cameras;
 using Serval.Server.Ingest;
@@ -353,11 +354,44 @@ public class Go2RtcSyncWorkerTests
             go2rtc.Streams.Keys.OrderBy(x => x).ToArray());
     }
 
+    [Fact]
+    public async Task A_refused_camera_does_not_stop_the_ones_after_it()
+    {
+        var go2rtc = new FakeGo2Rtc { Refuses = "bad" };
+        var registered = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
+
+        await ReconcileAsync(go2rtc, registered, Rtsp("bad"), Rtsp("good"));
+
+        Assert.Equal(["good"], go2rtc.Streams.Keys);
+
+        // Not remembered as registered, so it is offered again once go2rtc will have it.
+        go2rtc.Refuses = null;
+        await ReconcileAsync(go2rtc, registered, Rtsp("bad"), Rtsp("good"));
+
+        Assert.True(go2rtc.Streams.ContainsKey("bad"));
+    }
+
+    [Fact]
+    public async Task An_unreachable_go2rtc_ends_the_pass()
+    {
+        var go2rtc = new FakeGo2Rtc { Unreachable = true };
+
+        await Assert.ThrowsAsync<HttpRequestException>(() => ReconcileAsync(go2rtc, Rtsp("a"), Rtsp("b")));
+
+        Assert.Equal(1, go2rtc.PutCount);
+    }
+
     /// <summary>An in-memory stand-in for go2rtc: its stream table is the sidecar's state.</summary>
     private sealed class FakeGo2Rtc : IGo2RtcClient
     {
         public Dictionary<string, IReadOnlyList<string>> Streams { get; } = new(StringComparer.Ordinal);
         public int PutCount { get; private set; }
+
+        /// <summary>The one stream name go2rtc answers 400 to.</summary>
+        public string? Refuses { get; set; }
+
+        /// <summary>Whether a PUT fails before go2rtc answers at all.</summary>
+        public bool Unreachable { get; init; }
 
         /// <summary>
         /// The camera's own source. It is always the first of a stream's sources — the Opus one
@@ -371,6 +405,16 @@ public class Go2RtcSyncWorkerTests
         public Task PutStreamAsync(string name, IReadOnlyList<string> sources, CancellationToken cancellationToken)
         {
             PutCount++;
+            if (Unreachable)
+            {
+                throw new HttpRequestException("Connection refused");
+            }
+
+            if (name == Refuses)
+            {
+                throw new HttpRequestException("Bad Request", inner: null, HttpStatusCode.BadRequest);
+            }
+
             Streams[name] = sources;
             return Task.CompletedTask;
         }

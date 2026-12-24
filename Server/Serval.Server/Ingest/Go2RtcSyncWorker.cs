@@ -126,7 +126,21 @@ public sealed class Go2RtcSyncWorker : PeriodicWorker
                 || !last.SequenceEqual(sources, StringComparer.Ordinal);
             if (missing || drifted)
             {
-                await go2rtc.PutStreamAsync(id, sources, cancellationToken);
+                try
+                {
+                    await go2rtc.PutStreamAsync(id, sources, cancellationToken);
+                }
+                catch (HttpRequestException ex) when (ex.StatusCode is not null)
+                {
+                    // go2rtc answered, and refused this one. The others are still worth
+                    // registering; left out of `registered`, this is tried again next pass. No
+                    // status means go2rtc is unreachable, which ends the pass.
+                    logger.LogWarning(
+                        "go2rtc refused the stream for camera {CameraId} ({Status}), so it has no live view.",
+                        id, (int)ex.StatusCode);
+                    continue;
+                }
+
                 registered[id] = sources;
                 logger.LogInformation("Registered go2rtc stream for camera {CameraId}.", id);
             }

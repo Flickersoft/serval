@@ -46,6 +46,9 @@ public sealed class Go2RtcClient : IGo2RtcClient
 {
     private const string SdpContentType = "application/sdp";
 
+    /// <summary>go2rtc's words for having been started without a config file.</summary>
+    private const string NoConfigFile = "config file disabled";
+
     private readonly HttpClient _http;
 
     public Go2RtcClient(HttpClient http) => _http = http;
@@ -77,7 +80,7 @@ public sealed class Go2RtcClient : IGo2RtcClient
         string src = string.Join('&', sources.Select(s => $"src={Uri.EscapeDataString(s)}"));
         string url = $"api/streams?name={Uri.EscapeDataString(name)}&{src}";
         using HttpResponseMessage response = await _http.PutAsync(url, content: null, cancellationToken);
-        response.EnsureSuccessStatusCode();
+        await EnsureAppliedAsync(response, cancellationToken);
     }
 
     public async Task DeleteStreamAsync(string name, CancellationToken cancellationToken)
@@ -85,6 +88,27 @@ public sealed class Go2RtcClient : IGo2RtcClient
         // DELETE keys the stream off `src` (go2rtc's naming, not a bug on our side).
         string url = $"api/streams?src={Uri.EscapeDataString(name)}";
         using HttpResponseMessage response = await _http.DeleteAsync(url, cancellationToken);
+        await EnsureAppliedAsync(response, cancellationToken);
+    }
+
+    /// <summary>
+    /// Throws unless go2rtc made the change. It changes the running stream table first and writes
+    /// its config file second, answering 400 if the write fails — so with an inline config, which
+    /// has no file to write, every change succeeds and is reported as a failure. The body is the
+    /// only thing that tells that 400 from a source it refused. Not being saved costs nothing: the
+    /// registry is the record, and <see cref="Go2RtcSyncWorker"/> puts the streams back.
+    /// </summary>
+    private static async Task EnsureAppliedAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+    {
+        if (response.StatusCode == HttpStatusCode.BadRequest)
+        {
+            string reason = await response.Content.ReadAsStringAsync(cancellationToken);
+            if (reason.Trim() == NoConfigFile)
+            {
+                return;
+            }
+        }
+
         response.EnsureSuccessStatusCode();
     }
 
