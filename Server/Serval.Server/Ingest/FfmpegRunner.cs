@@ -187,12 +187,27 @@ internal static class FfmpegRunner
         {
             while (await process.StandardError.ReadLineAsync(cancellationToken) is { } line)
             {
-                // ffmpeg says everything on stderr; at loglevel warning, anything here is worth seeing.
-                logger.LogWarning("[ffmpeg {CameraId}] {Line}", cameraId, line);
+                logger.Log(StderrLevel(line), "[ffmpeg {CameraId}] {Line}", cameraId, line);
             }
         }
         catch (OperationCanceledException) { }
     }
+
+    /// <summary>
+    /// The level one line of ffmpeg's stderr is logged at. ffmpeg runs at loglevel warning, so a
+    /// line here is normally worth seeing — except the mp4 muxer's timestamp repair, which Reolink
+    /// cameras trigger at every fMP4 segment boundary: the next packet's dts lands a few
+    /// milliseconds behind the last, the muxer moves it one tick past instead and drops its pts,
+    /// then says "pts has no value" about the packet it just repaired. The output is correct, and at
+    /// one pair of lines per camera per segment they flood the log past Docker's rotation in hours.
+    /// </summary>
+    internal static LogLevel StderrLevel(string line) =>
+        line.StartsWith("[mp4 @ ", StringComparison.Ordinal)
+        && ((line.Contains("Packet duration: -", StringComparison.Ordinal)
+                && line.EndsWith(" is out of range", StringComparison.Ordinal))
+            || line.EndsWith("] pts has no value", StringComparison.Ordinal))
+            ? LogLevel.Debug
+            : LogLevel.Warning;
 
     private static async Task Swallow(Task task)
     {

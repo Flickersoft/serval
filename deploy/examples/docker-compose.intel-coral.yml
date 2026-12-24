@@ -263,6 +263,6 @@ services:
       - "8666:8666/tcp"     # WebRTC media (also served over UDP)
       - "8666:8666/udp"
       # The API (1984) is reached only by the server over the internal network — not published.
-    mem_limit: 512m
+    mem_limit: 1g
     restart: unless-stopped
     logging: *logging

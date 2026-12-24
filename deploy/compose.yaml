@@ -91,7 +91,7 @@ services:
     ports:
       - "8666:8666/tcp"
       - "8666:8666/udp"
-    mem_limit: 512m
+    mem_limit: 1g
     restart: unless-stopped
     logging: *logging
 
