@@ -187,7 +187,9 @@ internal static class FfmpegRunner
         {
             while (await process.StandardError.ReadLineAsync(cancellationToken) is { } line)
             {
-                logger.Log(StderrLevel(line), "[ffmpeg {CameraId}] {Line}", cameraId, line);
+                logger.Log(
+                    StderrLevel(line),
+                    "[ffmpeg {CameraId}] {Line}", cameraId, LogRedaction.HideCredentials(line));
             }
         }
         catch (OperationCanceledException) { }
