@@ -53,9 +53,9 @@ the CLA governs what you have granted.
 
 | Project | Path | Stack | Role |
 |---|---|---|---|
-| **Shared** | [`Shared/`](Shared/) | .NET 10 | The AI-detection library — object detection, scene description, audio — and the telemetry contract, referenced by both the Server and the CameraModule. |
-| **CameraModule** | [`CameraModule/`](CameraModule/) | .NET 10 | On-device AI — speech, transcription, emotion, audio events, speaker labels/diarization, and optional vision — streamed to the Server. |
-| **Server** | [`Server/`](Server/) | .NET 10 / ASP.NET | NVR + telemetry hub: records cameras to HLS, serves live/VOD/clips + the snapshot-wall dashboard, WebRTC with PTZ and talk-back, runs server-side AI, and ingests + serves AI telemetry. |
+| **Shared** | [`Shared/`](Shared/) | .NET 11 | The AI-detection library — object detection, scene description, audio — and the telemetry contract, referenced by both the Server and the CameraModule. |
+| **CameraModule** | [`CameraModule/`](CameraModule/) | .NET 11 | On-device AI — speech, transcription, emotion, audio events, speaker labels/diarization, and optional vision — streamed to the Server. |
+| **Server** | [`Server/`](Server/) | .NET 11 / ASP.NET | NVR + telemetry hub: records cameras to HLS, serves live/VOD/clips + the snapshot-wall dashboard, WebRTC with PTZ and talk-back, runs server-side AI, and ingests + serves AI telemetry. |
 | **App** | [`App/serval_app/`](App/serval_app/) | Flutter (Dart) | UI for camera feeds and all AI output, plus the camera registry. |
 
 ```
@@ -67,8 +67,8 @@ Serval/
 │   ├── Serval.Ai/                # sherpa-onnx + LLamaSharp implementations
 │   ├── Serval.Contracts/         # the telemetry documents, declared once
 │   └── Serval.Ai.Tests/
-├── CameraModule/        # .NET 10 edge-AI worker + its tests
-├── Server/              # .NET 10 ASP.NET API (+ the developer docker-compose)
+├── CameraModule/        # .NET 11 edge-AI worker + its tests
+├── Server/              # .NET 11 ASP.NET API (+ the developer docker-compose)
 ├── App/serval_app/      # Flutter client
 ├── deploy/              # the deployment compose files
 └── scripts/             # model fetch/export helpers
@@ -76,7 +76,7 @@ Serval/
 
 ## Building and testing
 
-Prerequisites are .NET 10 and, for the App, the Flutter SDK (Dart `^3.12`).
+Prerequisites are .NET 11 and, for the App, the Flutter SDK (Dart `^3.12`).
 
 ```bash
 dotnet build Serval.slnx

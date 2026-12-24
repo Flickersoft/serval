@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Serval.Ai</RootNamespace>
@@ -16,11 +16,6 @@
   <ItemGroup>
     <ProjectReference Include="../Serval.Ai.Core/Serval.Ai.Core.csproj" />
     <ProjectReference Include="../Serval.Contracts/Serval.Contracts.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.14" />
-    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.14" />
   </ItemGroup>
 
   <!--
@@ -43,11 +38,13 @@
     <LlamaBackend Condition="'$(LlamaBackend)' == ''">Cpu</LlamaBackend>
   </PropertyGroup>
 
+  <!-- All three carry the same version: the managed bindings mirror one llama.cpp build's structs, and
+       a mismatched native compiles clean and fails only when a model loads. -->
   <ItemGroup>
-    <PackageReference Include="LLamaSharp" Version="0.30.0" />
-    <PackageReference Include="LLamaSharp.Backend.Cpu" Version="0.30.0"
+    <PackageReference Include="LLamaSharp" Version="1.1.2" />
+    <PackageReference Include="LLamaSharp.Backend.Cpu" Version="1.1.2"
                      Condition="'$(LlamaBackend)' == 'Cpu'" />
-    <PackageReference Include="LLamaSharp.Backend.Vulkan" Version="0.30.0"
+    <PackageReference Include="LLamaSharp.Backend.Vulkan" Version="1.1.2"
                      Condition="'$(LlamaBackend)' == 'Vulkan'" />
   </ItemGroup>
 
@@ -65,8 +62,8 @@
     machine doing the build, and Serval is built from source by whoever clones it.
   -->
   <ItemGroup>
-    <PackageReference Include="SkiaSharp" Version="4.156.0" />
-    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.156.0" />
+    <PackageReference Include="SkiaSharp" Version="4.159.0" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
   </ItemGroup>
 
   <!--

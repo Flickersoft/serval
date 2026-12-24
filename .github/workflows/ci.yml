@@ -49,11 +49,11 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           # The root global.json carries a "test" section and no "sdk" one, so nothing in the tree
-          # names an SDK and this line is the only place CI's version is decided. Held to the 10.0
-          # band because every project targets net10.0 and Serval.slnx is an .slnx, which needs
+          # names an SDK and this line is the only place CI's version is decided. Held to the 11.0
+          # band because every project targets net11.0 and Serval.slnx is an .slnx, which needs
           # 9.0.200 or later to load at all. The patch floats so servicing fixes arrive without a
           # commit.
-          dotnet-version: "10.0.x"
+          dotnet-version: "11.0.x"
 
       # Most of the restore is native payload that changes only when a version does: LLamaSharp's
       # llama.cpp build is 129 MB by itself and sherpa-onnx's linux-x64 runtime another 41 MB.
@@ -95,7 +95,7 @@ jobs:
       #
       # The runner is Microsoft.Testing.Platform, named by the "test" section of the root
       # global.json — xunit.v3 4 hosts itself and ships no VSTest adapter, and `dotnet test` still
-      # defaults to VSTest on the 10.0 SDK, so without that section this step fails before it runs a
+      # defaults to VSTest on the 11.0 SDK, so without that section this step fails before it runs a
       # single test. The section is the whole opt-in; a dotnet.config is silently ignored here.
       #
       # ffmpeg is deliberately not installed on this runner. The video-path suites check for it and

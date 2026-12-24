@@ -1,29 +1,29 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.14" />
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.14" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.1" />
+    <!-- Not used directly: lifts the version JwtBearer's token libraries bring in, whose floor is
+         10.0.2, past GHSA-jhxf-6qff-p2jg. Removable once that floor is 10.0.16 or later. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
     <!--
-      Held on 2.x. The XML comment source generator in Microsoft.AspNetCore.OpenApi emits
-      `mediaType.Example = ...`; 3.0 retyped that content dictionary to IOpenApiMediaType, whose
-      Example is get-only, so a 3.x resolve fails the compile with CS0200 inside generated code and
-      nothing in this repository can be edited to fix it. The 10.0 line declares the incompatibility
-      itself — [2.7.5, 3.0.0) — which also holds the transitive floor above NU1903; this reference
-      is what takes the newest 2.x rather than that floor. 3.x waits on an ASP.NET major built
-      against it.
+      Held on the major Microsoft.AspNetCore.OpenApi is built against. Its source generator emits
+      code against this library's types, so a major ahead of it fails the compile inside generated
+      code that nothing in this repository can fix. The 11.0 line declares [3.11.0, 4.0.0); this
+      reference takes the newest 3.x rather than that floor.
     -->
-    <PackageReference Include="Microsoft.OpenApi" Version="2.13.0" />
+    <PackageReference Include="Microsoft.OpenApi" Version="3.11.1" />
     <!-- The /mcp endpoint: Streamable HTTP transport and the RFC 9728 resource-metadata challenge. -->
-    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.0" />
-    <PackageReference Include="MongoDB.Driver" Version="3.13.0" />
-    <!-- The browsable UI. .NET 10 generates the OpenAPI document but ships no renderer for it. -->
-    <PackageReference Include="Scalar.AspNetCore" Version="3.5.0" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.5.0" />
+    <PackageReference Include="MongoDB.Driver" Version="3.14.2" />
+    <!-- The browsable UI. ASP.NET generates the OpenAPI document but ships no renderer for it. -->
+    <PackageReference Include="Scalar.AspNetCore" Version="3.6.0" />
   </ItemGroup>
 
   <!--

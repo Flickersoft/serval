@@ -67,7 +67,7 @@ RUN flutter build web --release --pwa-strategy=none \
         --dart-define=SERVAL_VERSION=$SERVAL_VERSION
 
 # ---- build ----
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 
 # Vulkan gets llama.cpp onto the GPU; see Serval.Ai.csproj. Overridable so an image can still be
@@ -196,7 +196,7 @@ RUN apt-get update \
 
 
 # ---- runtime ----
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
 
 # ffmpeg + ffprobe are required: the Server shells out to them for every camera.
 #
@@ -267,14 +267,14 @@ RUN if [ -n "$DETECTOR_ONNX_SHA256" ] && [ -n "$DETECTOR_LABELS_SHA256" ]; then 
 # only vulkan/'s copy references ggml_backend_vk_reg; the avx copies register the CPU and nothing
 # else. libllama.so is byte-identical across all of them, and only vulkan/'s libggml.so carries
 # libggml-vulkan.so as a DT_NEEDED, so from avx2/ the Vulkan backend is never loaded at all.
-# Symptom: "CLIP using CPU backend" and no /dev/dri fd, while the log reports gpuLayers=99 and the
-# status page looks healthy.
+# Symptom: "mtmd_backends: using CPU backend" and no /dev/dri fd, while the log reports gpuLayers=99
+# and the status page looks healthy.
 #
 # Overlaying rather than pointing LLamaSharp at vulkan/ wholesale, because that folder ships no
 # libggml-cpu.so — it carries the registry, not the CPU kernels, which stay per-variant and must
 # keep matching the folder they live in.
 #
-# libggml-vulkan.so is 52 MB and hard-linked; copying it four times would add 200 MB to the image
+# libggml-vulkan.so is 42 MB and hard-linked; copying it four times would add 160 MB to the image
 # for four identical files. libggml.so is 55 KB and copied, so the replacement is plain.
 # A symlink would be smaller still and is wrong: glibc expands $ORIGIN from the resolved path, so the
 # link would pull libggml-base.so out of vulkan/ and reintroduce the two-registry split fixed here.
