@@ -767,7 +767,13 @@ if (app.Services.GetRequiredService<IOptions<ServerOptions>>().Value.OpenApi.Ena
     // that renders it stay reachable without logging in, and Scalar's own "Authorize" button is
     // what lets it go on to call the (still-protected) routes it describes.
     app.MapOpenApi().AllowAnonymous();                                        // /openapi/v1.json
-    app.MapScalarApiReference(options => options.Title = "Serval API").AllowAnonymous(); // /scalar/v1
+    // Scalar's hosted extras are all off: the toolbar advertises its cloud products, and the agent
+    // sends what is asked of it to a third party.
+    app.MapScalarApiReference(options => options                              // /scalar/v1
+        .WithTitle("Serval API")
+        .HideDeveloperTools()
+        .DisableAgent()
+        .DisableTelemetry()).AllowAnonymous();
 }
 
 app.UseExceptionHandler();
