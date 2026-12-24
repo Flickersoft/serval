@@ -175,8 +175,9 @@ public sealed class TelemetrySyncWorker : BackgroundService
         await _sink.DeliverAsync(
             records.Select(r => TelemetryJson.Serialize(r.ToDocument())).ToList(), cancellationToken);
 
+        // Not cancellable: the sink has the batch, so stopping before it is marked would send it again.
         await _repository.MarkSyncedAsync(
-            records.Select(r => r.Id).ToList(), _options.DeleteAfterSync, cancellationToken);
+            records.Select(r => r.Id).ToList(), _options.DeleteAfterSync, CancellationToken.None);
 
         return records.Count;
     }
@@ -194,8 +195,9 @@ public sealed class TelemetrySyncWorker : BackgroundService
 
         await _sink.DeliverAsync(records.Select(r => r.Json).ToList(), cancellationToken);
 
+        // Not cancellable, for the reason given in FlushUtterancesAsync.
         await _repository.MarkRecordsSyncedAsync(
-            records.Select(r => r.Id).ToList(), _options.DeleteAfterSync, cancellationToken);
+            records.Select(r => r.Id).ToList(), _options.DeleteAfterSync, CancellationToken.None);
 
         return records.Count;
     }

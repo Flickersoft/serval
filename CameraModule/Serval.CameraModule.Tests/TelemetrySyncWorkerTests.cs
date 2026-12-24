@@ -109,6 +109,66 @@ public class TelemetrySyncWorkerTests : IDisposable
         Assert.Empty(await repository.GetUnsyncedAsync(BatchSize));
     }
 
+    /// <summary>
+    /// Completes its first delivery only once shutdown has been requested, which puts the stop
+    /// exactly between a batch being accepted and being marked.
+    /// </summary>
+    private sealed class StoppedMidDeliverySink : ITelemetrySink
+    {
+        private readonly TaskCompletionSource _delivering = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private int _calls;
+
+        public int Calls => Volatile.Read(ref _calls);
+
+        public Task Delivering => _delivering.Task;
+
+        public async Task DeliverAsync(IReadOnlyList<string> jsonRecords, CancellationToken cancellationToken)
+        {
+            if (Interlocked.Increment(ref _calls) > 1)
+            {
+                return;
+            }
+
+            _delivering.TrySetResult();
+            await Task.Delay(Timeout.Infinite, cancellationToken)
+                .ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_batch_accepted_as_shutdown_begins_is_not_sent_again(bool deleteAfterSync)
+    {
+        var options = new CameraModuleOptions();
+        options.Output.DatabasePath = _dbPath;
+        options.Output.SyncIntervalSeconds = 600;
+        options.Output.DeleteAfterSync = deleteAfterSync;
+
+        var repository = new TelemetryRepository(
+            Options.Create(options), NullLogger<TelemetryRepository>.Instance);
+        repository.InitializeDatabase();
+
+        await repository.SaveAsync(new TelemetryRecord
+        {
+            Id = "utterance-0000",
+            Timestamp = DateTimeOffset.UtcNow,
+            Transcript = "hello world",
+            DurationSeconds = 1.5,
+        });
+
+        var sink = new StoppedMidDeliverySink();
+        var worker = new TelemetrySyncWorker(
+            repository, sink, Options.Create(options), NullLogger<TelemetrySyncWorker>.Instance);
+
+        await worker.StartAsync(CancellationToken.None);
+        await sink.Delivering.WaitAsync(TimeSpan.FromSeconds(30));
+        await worker.StopAsync(CancellationToken.None);
+
+        Assert.Equal(1, sink.Calls);
+        Assert.Empty(await repository.GetUnsyncedAsync(BatchSize));
+    }
+
     [Fact]
     public async Task Stops_asking_once_a_stream_is_empty()
     {
