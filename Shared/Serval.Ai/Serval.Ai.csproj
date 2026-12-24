@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.14" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1" />
     <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.14" />
   </ItemGroup>
 
@@ -44,7 +44,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="LLamaSharp" Version="0.30.0" />
+    <PackageReference Include="LLamaSharp" Version="1.1.2" />
     <PackageReference Include="LLamaSharp.Backend.Cpu" Version="0.30.0"
                      Condition="'$(LlamaBackend)' == 'Cpu'" />
     <PackageReference Include="LLamaSharp.Backend.Vulkan" Version="0.30.0"
