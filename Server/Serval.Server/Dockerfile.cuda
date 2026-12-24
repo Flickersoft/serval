@@ -49,20 +49,23 @@ RUN set -eu; \
 # ---- CUDA 12 + cuDNN 9 runtime libraries ----
 #
 # Exactly the NEEDED list of libonnxruntime_providers_cuda.so (readelf -d), from NVIDIA's apt
-# repository for the base image's Ubuntu release — runtime packages only, no toolkit, no -dev.
-# This layer is most of the variant's size; cuBLAS and cuDNN are large and nothing smaller exists.
+# repository — runtime packages only, no toolkit, no -dev. This layer is most of the variant's size;
+# cuBLAS and cuDNN are large and nothing smaller exists.
+#
+# The ubuntu2404 repository although the base image is newer: NVIDIA's repositories for later Ubuntu
+# releases start at CUDA 13. Runtime libraries linked against an older glibc load on a newer one.
 #
 # 12.9 because CUDA's minor-version compatibility means a 12.x runtime newer than the one ORT was
 # built against loads it, and 12.9 is the last 12.x. The packages register their own
 # /etc/ld.so.conf.d entries. libcuda.so.1 is deliberately absent: it is the driver's, and the
 # toolkit mounts the host's copy.
 ARG CUDA_PKG=12-9
+ARG CUDA_REPO=ubuntu2404
 RUN set -eu; \
     . /etc/os-release; \
     [ "$ID" = ubuntu ] || { echo "Base image is $ID, expected ubuntu: fix the NVIDIA repo path."; exit 1; }; \
-    repo="ubuntu$(echo "$VERSION_ID" | tr -d .)"; \
     curl -fsSL --retry 3 -o /tmp/cuda-keyring.deb \
-        "https://developer.download.nvidia.com/compute/cuda/repos/$repo/x86_64/cuda-keyring_1.1-1_all.deb"; \
+        "https://developer.download.nvidia.com/compute/cuda/repos/${CUDA_REPO}/x86_64/cuda-keyring_1.1-1_all.deb"; \
     dpkg -i /tmp/cuda-keyring.deb; \
     rm /tmp/cuda-keyring.deb; \
     apt-get update; \

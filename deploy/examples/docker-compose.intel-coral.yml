@@ -146,7 +146,7 @@ services:
       # --- the vision model, on the iGPU ---------------------------------------------------
       Serval__Ai__Vision__Enabled: "true"
       # On, where the amd-gpu example leaves these commented: with detection on the Corals, nothing else wants the
-      # 24 EUs. Confirmed engaged by "CLIP using Vulkan0 backend" in the log, and by the process
+      # 24 EUs. Confirmed engaged by "mtmd_backends: using Vulkan0 backend" in the log, and by the process
       # dropping from ~280% to ~90% CPU. Set both or neither — offloading the layers while leaving the
       # projector on the CPU spends the GPU's memory and keeps the slow half on the CPU.
       #

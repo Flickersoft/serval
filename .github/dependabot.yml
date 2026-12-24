@@ -27,15 +27,19 @@ updates:
       prefix: "deps"
     # Minors and patches as one pull request rather than fifteen: the runtime and ASP.NET packages
     # ship together on a servicing date, and splitting them produces pull requests that each
-    # half-bump the same graph. Majors still arrive alone, which is where they belong — LLamaSharp
-    # and its backend must move together, so a major will arrive as two pull requests and one will
-    # fail to build until the other lands.
+    # half-bump the same graph. Majors arrive alone, except for the managed/native pairs below.
     groups:
-      # Every update type, majors included, and ahead of the catch-all so it claims these first.
+      # Every update type, majors included, and ahead of the catch-all so these claim first.
       # SkiaSharp checks its native library's version at runtime, on first use, so a managed/native
       # pair that drifted apart builds clean and fails only once a frame is decoded.
       skiasharp:
         patterns: ["SkiaSharp*"]
+      # The same trap: a managed/native mismatch builds clean and fails when a model loads. Check that
+      # the pull request moved LLamaSharp.Backend.Vulkan too — it is referenced only when
+      # LlamaBackend=Vulkan, which neither Dependabot's default evaluation nor ci.yml sets, so it can
+      # be left behind with every check green.
+      llamasharp:
+        patterns: ["LLamaSharp*"]
       dotnet:
         patterns: ["*"]
         update-types: ["minor", "patch"]
@@ -47,9 +51,9 @@ updates:
       # up bound to a different libonnxruntime.so than the ASR path, silently and with no error at
       # any verbosity.
       - dependency-name: "Microsoft.ML.OnnxRuntime.Managed"
-      # Majors only. Microsoft.AspNetCore.OpenApi 10.x declares [2.7.5, 3.0.0): its source generator
-      # cannot compile against 3.x, so a 3.x bump fails with CS0200 in generated code and no edit
-      # here can fix it — see the note in Server/Serval.Server/Serval.Server.csproj. 2.x is wanted.
+      # Majors only. Microsoft.AspNetCore.OpenApi 11.x declares [3.11.0, 4.0.0), because its source
+      # generator emits code against this library's types — see the note in
+      # Server/Serval.Server/Serval.Server.csproj. 3.x is wanted.
       - dependency-name: "Microsoft.OpenApi"
         update-types: ["version-update:semver-major"]
 

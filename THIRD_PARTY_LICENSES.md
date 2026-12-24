@@ -35,8 +35,8 @@ each keeps its notice next to it.
 
 ## Carried by the server image
 
-The image is built from `mcr.microsoft.com/dotnet/aspnet:10.0` on Debian, and installs **ffmpeg**
-(LGPL/GPL depending on build) plus the Mesa and Intel VAAPI drivers from Debian. The managed
+The image is built from `mcr.microsoft.com/dotnet/aspnet:11.0` on Ubuntu, and installs **ffmpeg**
+(LGPL/GPL depending on build) plus the Mesa and Intel VAAPI drivers from Ubuntu. The managed
 dependencies that carry their own third-party payload are worth naming, because their licenses are
 not the license of the NuGet package alone:
 

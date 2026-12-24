@@ -72,7 +72,7 @@ schemes are accepted.
 
 ## Prerequisites
 
-- **.NET 10 SDK**
+- **.NET 11 SDK**
 - **ffmpeg** and **ffprobe** on `PATH` (or set `Serval:Ingest:FfmpegPath` / `FfprobePath`)
 - **MongoDB** reachable at `Serval:Mongo:ConnectionString`
 
@@ -203,11 +203,10 @@ session — from being readable on the wire.
 
 ## Known issues
 
-- **`Microsoft.OpenApi` is pinned to the `2.x` line (`2.13.0`).** `Microsoft.AspNetCore.OpenApi`
-  (`10.0.x`) constrains `Microsoft.OpenApi` to `[2.7.5, 3.0.0)` because its XML comment source
-  generator is incompatible with `Microsoft.OpenApi` `3.x` (`CS0200` on `IOpenApiMediaType.Example`).
-  The explicit `PackageReference` takes the latest `2.x` patch rather than the `[2.7.5` floor;
-  upgrading to `3.x` awaits an ASP.NET major built against it.
+- **`Microsoft.OpenApi` is held on the `3.x` line.** `Microsoft.AspNetCore.OpenApi` (`11.0.x`)
+  constrains it to `[3.11.0, 4.0.0)`, because its source generator emits code against that library's
+  types. The explicit `PackageReference` takes the latest `3.x` rather than the floor; `4.x` awaits
+  an ASP.NET major built against it.
   `dotnet list Serval.slnx package --vulnerable --include-transitive` checks for advisories across
   the solution.
 

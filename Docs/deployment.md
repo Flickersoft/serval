@@ -490,8 +490,8 @@ llama.cpp will fall back to the CPU silently, which looks identical to "the GPU 
 checks:
 
 ```bash
-docker logs <server> 2>&1 | grep -E "CLIP using|compute buffer size"
-#   clip_ctx: CLIP using Vulkan0 backend
+docker logs <server> 2>&1 | grep -E "mtmd_backends|compute buffer size"
+#   mtmd_backends: using Vulkan0 backend
 #   alloc_compute_meta:    Vulkan0 compute buffer size =   355.55 MiB
 ```
 
